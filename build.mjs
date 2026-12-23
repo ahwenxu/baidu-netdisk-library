@@ -105,7 +105,7 @@ function esmToCjs(code) {
 
 const chunks = [];
 chunks.push(`/*
- * Baidu Netdisk Library (百度网盘资料库) — Obsidian Plugin v1.0.0
+ * Baidu Netdisk Library (百度网盘资料库) — Obsidian Plugin v1.0.1
  * Built cleanly with zero external runtime dependencies (Desktop + iOS + Android).
  */
 "use strict";

@@ -933,11 +933,12 @@ test("ConvertTaskController supports mid-conversion pause/resume and immediate c
 });
 
 test("online preview helpers: UA cleanup, crop clamping, title inference, and directory URLs", () => {
-  const ua = previewView.buildCleanChromeUserAgent(
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) obsidian/1.8.0 Chrome/130.0.0.0 Electron/33.0.0 Safari/537.36"
-  );
-  assert.ok(!/Obsidian|Electron/i.test(ua));
-  assert.ok(ua.includes("Chrome/130.0.0.0"));
+  const macUa = previewView.buildCleanChromeUserAgent({ isMacOS: true });
+  assert.ok(!/Obsidian|Electron/i.test(macUa));
+  assert.ok(macUa.includes("Macintosh") && macUa.includes("Chrome/"));
+
+  const winUa = previewView.buildCleanChromeUserAgent({ isWin: true });
+  assert.ok(winUa.includes("Windows NT 10.0") && winUa.includes("Chrome/"));
 
   // Reject tiny accidental clicks
   assert.equal(previewView.normalizeCropRect(10, 10, 18, 15, 800, 600), null);

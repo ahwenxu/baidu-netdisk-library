@@ -32,16 +32,34 @@ interface ElectronWebviewElement extends HTMLElement {
 
 const MIN_CROP_SIZE_PX = 12;
 
-export function buildCleanChromeUserAgent(ua: string): string {
-  const cleaned = (ua || "")
-    .replace(/\s*Obsidian\/[^\s]+/gi, "")
-    .replace(/\s*Electron\/[^\s]+/gi, "")
-    .replace(/\s{2,}/g, " ")
-    .trim();
-  return (
-    cleaned ||
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-  );
+export interface PlatformFlags {
+  isMacOS?: boolean;
+  isWin?: boolean;
+}
+
+export function buildCleanChromeUserAgent(platform: PlatformFlags): string {
+  if (platform.isWin) {
+    return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+  }
+  if (platform.isMacOS) {
+    return "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+  }
+  return "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+}
+
+function setCropBoxGeometry(
+  box: HTMLElement,
+  left: number,
+  top: number,
+  width: number,
+  height: number
+): void {
+  box.setCssStyles({
+    left: `${left}px`,
+    top: `${top}px`,
+    width: `${width}px`,
+    height: `${height}px`,
+  });
 }
 
 export function normalizeCropRect(
@@ -485,7 +503,7 @@ export class BaiduOnlinePreviewView extends ItemView {
     wv.className = "bnl-webview";
     wv.setAttribute("partition", "persist:bnl-baidu-web");
     wv.setAttribute("allowpopups", "");
-    wv.setAttribute("useragent", buildCleanChromeUserAgent(navigator.userAgent));
+    wv.setAttribute("useragent", buildCleanChromeUserAgent(Platform));
     wv.src = this.currentUrl;
 
     const injectHelper = () => {
@@ -572,10 +590,7 @@ export class BaiduOnlinePreviewView extends ItemView {
       this.dragStartY = ev.clientY - bounds.top;
 
       box.removeClass("bnl-hidden");
-      box.style.left = `${this.dragStartX}px`;
-      box.style.top = `${this.dragStartY}px`;
-      box.style.width = "0px";
-      box.style.height = "0px";
+      setCropBoxGeometry(box, this.dragStartX, this.dragStartY, 0, 0);
       dim.setText("");
 
       try {
@@ -596,10 +611,7 @@ export class BaiduOnlinePreviewView extends ItemView {
       const width = Math.abs(curX - this.dragStartX);
       const height = Math.abs(curY - this.dragStartY);
 
-      box.style.left = `${left}px`;
-      box.style.top = `${top}px`;
-      box.style.width = `${width}px`;
-      box.style.height = `${height}px`;
+      setCropBoxGeometry(box, left, top, width, height);
       dim.setText(`${Math.round(width)} × ${Math.round(height)}`);
     });
 

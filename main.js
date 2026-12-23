@@ -1,5 +1,5 @@
 /*
- * Baidu Netdisk Library (百度网盘资料库) — Obsidian Plugin v1.0.0
+ * Baidu Netdisk Library (百度网盘资料库) — Obsidian Plugin v1.0.1
  * Built cleanly with zero external runtime dependencies (Desktop + iOS + Android).
  */
 "use strict";
@@ -2688,7 +2688,7 @@ function createConvertProgressWidget(parentEl, onStartClick, onCloseModal) {
         start (controller) {
             activeController = controller;
             startedAt = Date.now();
-            lastPercent = 5;
+            lastPercent = 10;
             wrap.removeClass("bnl-hidden");
             startBtn.addClass("bnl-hidden");
             closeBtn.addClass("bnl-hidden");
@@ -2698,8 +2698,11 @@ function createConvertProgressWidget(parentEl, onStartClick, onCloseModal) {
             cancelBtn.disabled = false;
             pauseBtn.setText("暂停");
             fill.removeClass("is-paused");
+            fill.removeClass("is-complete");
             fill.addClass("is-indeterminate");
-            fill.style.width = "10%";
+            fill.setCssStyles({
+                width: `${lastPercent}%`
+            });
             stageEl.setText("准备开始转换...");
             detailEl.setText("");
             renderElapsed();
@@ -2725,7 +2728,9 @@ function createConvertProgressWidget(parentEl, onStartClick, onCloseModal) {
         },
         update (info) {
             lastPercent = Math.max(0, Math.min(100, info.percent));
-            fill.style.width = `${lastPercent}%`;
+            fill.setCssStyles({
+                width: `${lastPercent}%`
+            });
             if (info.indeterminate) {
                 fill.addClass("is-indeterminate");
             } else {
@@ -2753,7 +2758,10 @@ function createConvertProgressWidget(parentEl, onStartClick, onCloseModal) {
                 fill.addClass("is-paused");
             } else {
                 lastPercent = 100;
-                fill.style.width = "100%";
+                fill.addClass("is-complete");
+                fill.setCssStyles({
+                    width: `${lastPercent}%`
+                });
                 renderElapsed();
             }
         },
@@ -3162,9 +3170,22 @@ const { buildBaiduWebUrl } = require("./card-generator");
 const { BaiduFileItem, getBaseName, normalizeNetdiskPath } = require("./types");
 const VIEW_TYPE_BAIDU_PREVIEW = "baidu-netdisk-online-preview";
 const MIN_CROP_SIZE_PX = 12;
-function buildCleanChromeUserAgent(ua) {
-    const cleaned = (ua || "").replace(/\s*Obsidian\/[^\s]+/gi, "").replace(/\s*Electron\/[^\s]+/gi, "").replace(/\s{2,}/g, " ").trim();
-    return cleaned || "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+function buildCleanChromeUserAgent(platform) {
+    if (platform.isWin) {
+        return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+    }
+    if (platform.isMacOS) {
+        return "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+    }
+    return "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+}
+function setCropBoxGeometry(box, left, top, width, height) {
+    box.setCssStyles({
+        left: `${left}px`,
+        top: `${top}px`,
+        width: `${width}px`,
+        height: `${height}px`
+    });
 }
 function normalizeCropRect(startX, startY, endX, endY, maxWidth, maxHeight) {
     const clampedStartX = Math.max(0, Math.min(maxWidth, startX));
@@ -3566,7 +3587,7 @@ class BaiduOnlinePreviewView extends ItemView {
         wv.className = "bnl-webview";
         wv.setAttribute("partition", "persist:bnl-baidu-web");
         wv.setAttribute("allowpopups", "");
-        wv.setAttribute("useragent", buildCleanChromeUserAgent(navigator.userAgent));
+        wv.setAttribute("useragent", buildCleanChromeUserAgent(Platform));
         wv.src = this.currentUrl;
         const injectHelper = ()=>{
             try {
@@ -3660,10 +3681,7 @@ class BaiduOnlinePreviewView extends ItemView {
             this.dragStartX = ev.clientX - bounds.left;
             this.dragStartY = ev.clientY - bounds.top;
             box.removeClass("bnl-hidden");
-            box.style.left = `${this.dragStartX}px`;
-            box.style.top = `${this.dragStartY}px`;
-            box.style.width = "0px";
-            box.style.height = "0px";
+            setCropBoxGeometry(box, this.dragStartX, this.dragStartY, 0, 0);
             dim.setText("");
             try {
                 overlay.setPointerCapture(ev.pointerId);
@@ -3679,10 +3697,7 @@ class BaiduOnlinePreviewView extends ItemView {
             const top = Math.min(this.dragStartY, curY);
             const width = Math.abs(curX - this.dragStartX);
             const height = Math.abs(curY - this.dragStartY);
-            box.style.left = `${left}px`;
-            box.style.top = `${top}px`;
-            box.style.width = `${width}px`;
-            box.style.height = `${height}px`;
+            setCropBoxGeometry(box, left, top, width, height);
             dim.setText(`${Math.round(width)} × ${Math.round(height)}`);
         });
         overlay.addEventListener("pointerup", (ev)=>{
@@ -4517,7 +4532,7 @@ class BaiduNetdiskLibraryPlugin extends Plugin {
                 const view = this.findActiveOrOpenPreviewView();
                 if (checking) return Boolean(view && Platform.isDesktopApp);
                 if (view && Platform.isDesktopApp) {
-                    this.app.workspace.revealLeaf(view.leaf);
+                    void this.app.workspace.revealLeaf(view.leaf);
                     view.startCropMode();
                 }
                 return true;

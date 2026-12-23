@@ -360,6 +360,10 @@
   background-color: var(--color-orange);
 }
 
+.bnl-progress-fill.is-complete {
+  width: 100%;
+}
+
 .bnl-progress-fill.is-indeterminate {
   min-width: 28%;
   animation: bnl-progress-pulse 1.3s ease-in-out infinite;

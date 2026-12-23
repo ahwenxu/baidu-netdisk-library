@@ -522,7 +522,7 @@ function createConvertProgressWidget(
     start(controller: ConvertTaskController) {
       activeController = controller;
       startedAt = Date.now();
-      lastPercent = 5;
+      lastPercent = 10;
       wrap.removeClass("bnl-hidden");
       startBtn.addClass("bnl-hidden");
       closeBtn.addClass("bnl-hidden");
@@ -532,8 +532,9 @@ function createConvertProgressWidget(
       cancelBtn.disabled = false;
       pauseBtn.setText("暂停");
       fill.removeClass("is-paused");
+      fill.removeClass("is-complete");
       fill.addClass("is-indeterminate");
-      fill.style.width = "10%";
+      fill.setCssStyles({ width: `${lastPercent}%` });
       stageEl.setText("准备开始转换...");
       detailEl.setText("");
       renderElapsed();
@@ -562,7 +563,7 @@ function createConvertProgressWidget(
 
     update(info: ConvertProgressInfo) {
       lastPercent = Math.max(0, Math.min(100, info.percent));
-      fill.style.width = `${lastPercent}%`;
+      fill.setCssStyles({ width: `${lastPercent}%` });
       if (info.indeterminate) {
         fill.addClass("is-indeterminate");
       } else {
@@ -591,7 +592,8 @@ function createConvertProgressWidget(
         fill.addClass("is-paused");
       } else {
         lastPercent = 100;
-        fill.style.width = "100%";
+        fill.addClass("is-complete");
+        fill.setCssStyles({ width: `${lastPercent}%` });
         renderElapsed();
       }
     },

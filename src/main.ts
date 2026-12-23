@@ -129,7 +129,7 @@ export default class BaiduNetdiskLibraryPlugin extends Plugin {
         const view = this.findActiveOrOpenPreviewView();
         if (checking) return Boolean(view && Platform.isDesktopApp);
         if (view && Platform.isDesktopApp) {
-          this.app.workspace.revealLeaf(view.leaf);
+          void this.app.workspace.revealLeaf(view.leaf);
           view.startCropMode();
         }
         return true;
