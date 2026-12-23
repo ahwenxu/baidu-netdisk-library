@@ -1,0 +1,10 @@
+{
+  "id": "baidu-netdisk-library",
+  "name": "Baidu Netdisk Library",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Browse, search, and preview Baidu Netdisk files without bloating local storage, capture screenshot OCR excerpts to index cards, and convert PDF or Word (.docx) files to Markdown.",
+  "author": "ahwenxu",
+  "authorUrl": "https://github.com/ahwenxu",
+  "isDesktopOnly": false
+}

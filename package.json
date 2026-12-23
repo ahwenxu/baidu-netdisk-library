@@ -1,0 +1,19 @@
+{
+  "name": "obsidian-baidu-netdisk-library",
+  "version": "1.0.0",
+  "description": "Minimalist, free, open-source Obsidian plugin to browse, search, link, and preview Baidu Netdisk library files on demand without bloating local storage or conflicting with iCloud sync.",
+  "main": "main.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:esbuild": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
+    "test": "node build.mjs && node --test tests/*.test.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.24.0",
+    "obsidian": "^1.7.2",
+    "typescript": "^5.6.3"
+  }
+}

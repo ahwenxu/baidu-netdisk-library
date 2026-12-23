@@ -1,0 +1,12 @@
+# Build outputs & local artifacts
+node_modules/
+dist/
+data.json
+*.map
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
